@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Henry Stickmin - Ultimate Fail Encyclopedia</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --panel-bg: #2d2d2d;
+            --accent-color: #ff3333;
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+            --hover-color: #404040;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar / Navigation */
+        #sidebar {
+            width: 320px;
+            background-color: var(--panel-bg);
+            border-right: 3px solid var(--accent-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: #222;
+            text-align: center;
+            border-bottom: 1px solid #444;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .episode-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 1px solid #3d3d3d;
+            font-weight: 600;
+        }
+
+        .episode-btn:hover, .episode-btn.active {
+            background-color: var(--hover-color);
+            color: var(--text-color);
+            padding-left: 28px;
+        }
+
+        .episode-btn.active {
+            border-left: 5px solid var(--accent-color);
+        }
+
+        /* Main Content Area */
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--hover-color);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .subsection {
+            margin-bottom: 35px;
+        }
+
+        .subsection-title {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            background: #222222;
+            padding: 8px 15px;
+            border-left: 4px solid var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* Fail Cards and Layout */
+        .fail-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .fail-card {
+            background-color: var(--panel-bg);
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .fail-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 51, 51, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .fail-name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #fffa65;
+            margin-bottom: 5px;
+        }
+
+        /* List Styling for Data/Trivia */
+        .meta-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .meta-list li {
+            background-color: var(--panel-bg);
+            border-left: 4px solid var(--accent-color);
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Popup / Fail Screen Overlay */
+        #fail-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #fail-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .fail-screen {
+            background-color: #000;
+            border: 4px solid var(--accent-color);
+            width: 90%;
+            max-width: 650px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); }
+            to { transform: scale(1); }
+        }
+
+        .fail-big-title {
+            color: var(--accent-color);
+            font-size: 4.5rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px #000;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        .fail-choice-name {
+            color: #fffa65;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .fail-description {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #eee;
+            text-align: left;
+            background: #111;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #333;
+        }
+
+        .close-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h1>Stickmin</h1>
+            <p>FAIL ENCYCLOPEDIA</p>
+        </div>
+        <button class="episode-btn active" onclick="switchEpisode('btb')">Breaking the Bank</button>
+        <button class="episode-btn" onclick="switchEpisode('etp')">Escaping the Prison</button>
+        <button class="episode-btn" onclick="switchEpisode('std')">Stealing the Diamond</button>
+        <button class="episode-btn" onclick="switchEpisode('ita')">Infiltrating the Airship</button>
+        <button class="episode-btn" onclick="switchEpisode('ftc')">Fleeing the Complex</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm1')">CtM: CeO / Triple Threat</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm2')">CtM: Valiant Hero / BROvert Ops</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm3')">CtM: Jewel Baron / Recruits</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm4')">CtM: Space Resort / Free Man</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm5')">CtM: Capital Gains / Nest Egg</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm6')">CtM: Bounty Hunter / Civil Warfare</button>
+        <button class="episode-btn" onclick="switchEpisode('ctm7')">CtM: Toppat King / Multiverse / Revenged</button>
+        <button class="episode-btn" onclick="switchEpisode('meta')">Database Trivia & Media Docs</button>
+    </div>
+
+    <div id="main-content">
+        </div>
+
+    <div id="fail-overlay" onclick="closeFailScreen()">
+        <div class="fail-screen" onclick="event.stopPropagation()">
+            <div class="fail-big-title">FAIL</div>
+            <div class="fail-choice-name" id="pop-choice">Choice</div>
+            <div class="fail-description" id="pop-desc">Description goes here...</div>
+            <button class="close-btn" onclick="closeFailScreen()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const failData = {
+            btb: {
+                title: "Breaking the Bank",
+                subsections: {
+                    "Bank Heist Fails": [
+                        { name: "Tunnel / Shovel", desc: "Henry grabs a shovel from his pocket and holds it up. It shines and plays the iconic sound effect from the Zelda series. Henry cocks the shovel like a gun and digs a tunnel underground. He falls down onto a subway train track and, once he gets up, is hit by an oncoming train. In the Remaster, this choice is renamed to the Shovel, and when selected, Henry instead accidentally pierces a gas main and blows himself up." },
+                        { name: "Explosives", desc: "Henry tries to detonate a box of TNT, but it doesn’t blow up. When he goes over to examine it, it immediately blows up in his face when Henry touches it. In the Remaster, Henry accidentally drops a bomb while setting up explosives, which detonates the TNT, and the ensuing explosion is more intense." },
+                        { name: "Teleporter", desc: "Henry uses the teleporter in an attempt to teleport into the bank, but ends up stuck in the middle of a wall." },
+                        { name: "Laser Drill", desc: "Henry cuts a hole in the wall using a laser drill. The section of the wall he cut falls on him." },
+                        { name: "Wrecking Ball", desc: "Henry uses a wrecking ball to break the bank wall, but the ball misses, coming back around and destroying the vehicle and killing Henry. In the Remaster, Henry is instead mistaken for a construction worker and is told by Chad Hansen to back off." }
+                    ]
+                }
+            },
+            etp: {
+                title: "Escaping the Prison",
+                subsections: {
+                    "Cell / Starting Area Fails": [
+                        { name: "NrG Drink", desc: "Henry drinks an NrG Drink and the world seems to freeze around him. He escapes his cell and walks through the prison, all while being totally undetected, as everything around him has stopped. When he exits the door, Henry has a heart attack and drops dead." },
+                        { name: "Teleporter", desc: "Henry uses the teleporter and finds himself in a gun range outside the prison, getting himself shot on accident by police recruit, Jonas Noogan. Jonas and Captain Roland Canterbury immediately remark the accident, feeling remorse for Henry." },
+                        { name: "Rocket Launcher", desc: "Henry fires it at a nearby janitor, Harold Ronson, but it ends up turning 180 degrees in a C shaped pipe, hitting his face. The blast is censored by the camera teleporting outside." },
+                        { name: "File on the Window", desc: "Henry files the bars guarding the window and falls off." }
+                    ],
+                    "Sneaky Escapist Fails": [
+                        { name: "Cell Block: Do nothing", desc: "Henry files a bar from the jail cell and escapes from his cell, gaining the pole from the filed bar as a melee weapon. If he misses the first guard, Henry will be kicked in the face. If he misses the second guard, Henry will be tazed." },
+                        { name: "Closet: Belt of Grenades", desc: "Henry throws a grenade, but it ends up bouncing back into his hiding spot." },
+                        { name: "Chair (Go left)", desc: "Henry crawls through the vent but falls into a meeting of police officers. Henry tries to escape, but is caught by the police officers behind him, while the others pull out their weapons." },
+                        { name: "Rooftop: Rope", desc: "Henry fires a rope, which hits the ground. He jumps on the rope and ziplines with his hands, but he falls off the rope because of the heat on his hands. He gets up and raises his arms in happiness after seeing he is alright. He then realizes that he is on a road, looks behind his back without turning his body, and is hit by a passing bank truck." },
+                        { name: "Jetpack", desc: "Henry starts it, only for it to seemingly not work, showing a fail screen before starting up after the fake fail. He can’t control it however, and ends up crashing back into his own cell just as the bar he filed is being replaced (and he is greeted by Repairman/Janitor, Harold Ronson)." },
+                        { name: "Parachute", desc: "Henry puts a backpack on and falls. When he opens it, the bag releases a bunch of junk. When he lands, he’s somehow still alive, but a navy blue medium-sized diamond and a pan land on his head, killing him." }
+                    ],
+                    "Lawyered Up Fails": [
+                        { name: "Courtroom: Incorrect Evidence", desc: "Felix White presents something that isn’t the disguise bag, Judge Hubert Brown asks him, 'What is this?', and he answers, 'It’s evidence!' When Judge Hubert asks how that actually proves anything, White sheepishly says he was just joking. Judge Hubert Brown replies 'There’s no time for jokes,' and proceeds to read the verdict on Henry Stickmin (much to his dismay), pronouncing him guilty." }
+                    ],
+                    "Badass Bust Out Fails": [
+                        { name: "Bathroom: Opacitator", desc: "When Henry activates the device, he immediately goes through the floor. He keeps falling all the way to the prison’s ground floor, but once there, he keeps falling through the ground, straight into the Earth’s core, eventually incinerating him." },
+                        { name: "Back Lobby: Up", desc: "Henry crashes into a pillar column." },
+                        { name: "Back Lobby: Do nothing", desc: "Henry gets shot to death by police officers Burt Slim and Tom Hardly." },
+                        { name: "Lobby Turn: Down", desc: "Henry trips and falls head-first onto the floor." },
+                        { name: "Lobby Turn: Do nothing", desc: "Henry crashes into a wall." },
+                        { name: "Prison Entrance: Do nothing", desc: "Henry is gunned down by Captain Ed Roberts." }
+                    ]
+                }
+            },
+            std: {
+                title: "Stealing the Diamond",
+                subsections: {
+                    "Intruder on a Scooter Fails": [
+                        { name: "Parking Lot: Kick", desc: "Henry hits one of the guards, Konrad Conners, but crashes somewhere at the back." },
+                        { name: "Parking Lot: Jump", desc: "Henry jumps off the scooter which hits Konrad Conners but Henry goes so high in the air, that he comes back and destroys the museum door." },
+                        { name: "Parking Lot: Do nothing", desc: "Henry crashes into a wall at the back." },
+                        { name: "Medieval Hall: Lance", desc: "Henry takes the lance, but struggles to hold it straight and points it to the ground. The Lance launches Henry forward and he slides a few dozen feet on his face, much to the confusion of the three guards." },
+                        { name: "Medieval Hall: Flail/Mace", desc: "Henry brandishes his flail, which just gets stuck on a boat hanging from the ceiling, pulling him up too, which leads to the confusion of Sam Turner." },
+                        { name: "Medieval Hall: Do nothing", desc: "Henry is knocked off his scooter by guard Billy Clud with his club." },
+                        { name: "Diamond: Basket", desc: "Henry opens the basket at his scooter and puts the diamond in it. But it's too heavy, so the scooter catapults Henry away." },
+                        { name: "Diamond: Do nothing", desc: "Henry gets caught and arrested by museum guards." },
+                        { name: "Police Chase (Car): Branch", desc: "Henry hooks onto a tree branch thinking he has made a clean escape, only to realize he forgot to take his diamond with him, allowing the police to recover it." },
+                        { name: "Police Chase (Car): Do nothing", desc: "Johnny Panzer shoots Henry and runs him over, with his partner behind the wheel, Rupert Price, saying, 'Nice shot!'" },
+                        { name: "Police Chase (Heli): Sticky grenade", desc: "He activates the grenade but fails to throw it as it ironically sticks to his hand, causing him to wave his arms in desperation. Then, he and his scooter explode." },
+                        { name: "Police Chase (Heli): Do nothing", desc: "The sniper, Samuel Mundy, kills Henry with a headshot, saying, 'Wave goodbye to your head, wanker!'" },
+                        { name: "Bridge: Drive", desc: "Henry tries to drive right to James Lancelot; he doesn’t even make two feet before James opens fire on him, resulting in an explosion that kills him." },
+                        { name: "Bridge: Bribe", desc: "Henry tries to bribe Rupert Price, but James tells Henry that bribery is a federal offense and kills him with a slow-motion headshot. The screen also turns black and white as Henry is shot." },
+                        { name: "Bridge: Do nothing", desc: "Henry is shot dead by James in a manner similar to when he attempts the Bribe option." }
+                    ],
+                    "Just Plain Epic Fails": [
+                        { name: "Outer Wall: Shrink Ray", desc: "Henry shrinks himself, but gets attacked by a worm." },
+                        { name: "Outer Wall: Liquidificator", desc: "Henry activates the Liquidificator, and turns into water and spills himself on the grass." },
+                        { name: "WWII Exhibit: Gun", desc: "Henry gets a Sten Submachine gun and attempts to gun down Kurt Dietrich and Dave Panpa, but the gun has no ammo. Kurt then aims his gun at a confused Henry making a poker face." },
+                        { name: "WWII Exhibit: Bomb", desc: "Henry throws a bomb at Dave’s foot, causing him to scream in pain. Kurt then guns Henry down in retaliation." },
+                        { name: "WWII Exhibit: Do nothing", desc: "Henry gets caught by Kurt and Dave while listening to their conversation." },
+                        { name: "Tunisian Entrance: Right", desc: "He runs straight into the Tunisian Entrance, but gets spotted by guard Todd Slimmonds." },
+                        { name: "Retro Exhibit: Alien/Metroid", desc: "Henry releases the Metroid, but it sticks to his head instead of obeying his orders." },
+                        { name: "Retro Exhibit: Crowbar", desc: "Henry slowly reaches for the crowbar, but is suspicious when he hears something. Then, a bunch of headcrabs suddenly fall on his head, crushing him." },
+                        { name: "Retro Exhibit: Goodball", desc: "A Pokémon battle starts with Henry fighting Night Guards Tim & Joe. Henry sends out Missingno, the glitched Pokémon. Suddenly the game goes crazy and a lot of pop-ups appear, leading to the destruction of the world and a Blue Screen of Death. The Fail Board erratically rotates." },
+                        { name: "The C.C.C: Divide by 0 button", desc: "A calculator falls in front of Henry, he picks it up. A mechanical hand presses the buttons, showing '1337'. Suddenly, it divides by zero. Then the universe collapses, destroying everything and killing everyone in existence." },
+                        { name: "The C.C.C: Nuke button", desc: "The nuke is activated CoD: MW2 Style. As the countdown reaches 0, the entire City along with the Museum is nuked." },
+                        { name: "The C.C.C: Satellite button", desc: "The Shoop Da Whoop satellite destroys the museum with its laser blast." }
+                    ],
+                    "Unseen Burglar Fails": [
+                        { name: "Outer Wall: Jumble Hoppers", desc: "Henry jumps up in an attempt to reach the ledge. When he lands, he bounces away from the wall, doing a backflip in the process, and falls into a nearby river. 2 points are deducted." },
+                        { name: "Outer Wall: Anti-Gravity Cap", desc: "Henry presses the button on the cap and floats up. When he reaches the top, Henry tries to disable the cap, but the button doesn’t respond, leaving him floating all the way to his demise in the void of space." },
+                        { name: "Rooftop: Tranquilizer", desc: "Henry fires his tranquilizer at the guard Jeff Stickley, who narrowly dodges the dart while stretching and yawning, causing the dart to go down a vent. Henry is shocked by the miss and doesn't notice the dart bouncing inside the vent, hitting Henry's chin." },
+                        { name: "Rooftop: Invisibility Pill", desc: "Henry swallows the pill and goes invisible. In the legacy version, Henry accidentally falls off the building due to going blind. In the Remaster, nothing else happens after Henry goes invisible as the game simply loses track of him." },
+                        { name: "Rooftop: Falcon Punch", desc: "Henry jumps in front of Jeff and attempts to use the Falcon Punch. But he fails to unleash it, only making a pathetic puff of smoke from his hands. Then Jeff immediately whips out his pistol and aims at him." },
+                        { name: "Catwalk: Drop", desc: "Henry jumps down from the walkway and hits the glass casing of the diamond, knocking himself out and sounding the alarm in the process." },
+                        { name: "Catwalk: Portal Gun", desc: "Henry fires the blue portal beneath the diamond and fires the orange one on the ceiling. The weight of the diamond was so great that it destroys the walkway, taking Henry with it into an endless portal loop." },
+                        { name: "Diamond: Laser Cutter", desc: "Henry puts the laser cutter on the glass casing and tries to cut it. The cutter malfunctions and cuts Henry instead, splitting him in two." },
+                        { name: "Storage: Cannon", desc: "Henry climbs into the cannon with the diamond, but the cannon falls to the ground and Henry falls out. He pushes the cannon slightly upwards and climbs in headfirst, and the cannon falls again. Henry is fired out and smashed between the diamond and the door." },
+                        { name: "Storage: Cheese", desc: "Henry eats the cheese, but nothing else happens." },
+                        { name: "Backdoor: Snap Neck", desc: "Henry attempts to jump down and snap guard Cliff Knux's neck, but the ledge was so narrow, he falls down a flight of stairs." },
+                        { name: "Backdoor: Rifle", desc: "Henry dives for the rifle, and aims at Cliff. He opens fire, but all the bullets miss the guard, resulting in a fail." },
+                        { name: "Backdoor: Jump", desc: "Henry holds on to the diamond and jumps. As he leaps for the tree in slow motion, the weight of the diamond ends up pulling him down, falling straight to the ground." }
+                    ]
+                }
+            },
+            ita: {
+                title: "Infiltrating the Airship",
+                subsections: {
+                    "Cargo Bay Fails": [
+                        { name: "Zero-Point Energy", desc: "Henry uses Zero-Point Energy from The Incredibles to lift the safe into the air, but he crashes it into the bay door, and it drops on top of his head, killing him." },
+                        { name: "Ball ’n Chain", desc: "Henry hooks the chain to the safe and throws the ball out of the ship. The weight drags them out. They are safely caught by the heli, but the safe contains nothing but a teddy bear. Captain Galeforce facepalms and Rupert Price raises his gun slowly." }
+                    ],
+                    "Government Private Investigator Fails": [
+                        { name: "Airship Topside: C4", desc: "Henry places a C4 explosive on the hatch. When it explodes, Henry gets knocked off the edge by the flying hatch." },
+                        { name: "Airship Topside: Knock", desc: "Henry knocks on the hatch and the Hatchman Charles warned him about opens the hatch, then immediately points his gun at Henry." },
+                        { name: "Airship Topside: Acid", desc: "Henry gets a bottle of acid to disintegrate the hatch. However, the wind blows the acid to Henry's legs, which disintegrate causing him to fall off the ship." },
+                        { name: "Boardroom: Disguise", desc: "Henry dons a top hat and tries to casually walk past the Toppats, but is spotted by Slice, who mistakes him for Gordon Smith whose wife has actually just gone into labor. Henry is offered to use the escape pod to visit her and complies to keep his cover." },
+                        { name: "Boardroom: Transdimensionalizer", desc: "When Henry flips the switch down, he gets stuck in the 1st dimension, from which there is no escape since he can't move the switch back up." },
+                        { name: "Engine Room: Platform", desc: "Charles teleports a platform into the airship, which would be good, except that it teleports inside of Henry's body, who falls and triggers the alarms." },
+                        { name: "Engine Room: Gravity Bubble", desc: "Charles puts a gravity bubble around Henry, but gets confused by the Up and Down controls. He hits the wrong one and Henry gets crushed." },
+                        { name: "Engine Room: Charles", desc: "Charles flies his helicopter straight into the airship while singing a fanfare, crashing into Henry and killing him. (The legendary Charles plan!)" },
+                        { name: "Engine Vents: Mind Control", desc: "Charles uses mind control on Wilhelm Krieghaus. However, he accidentally causes Wilhelm to smash his keycard into the wall, breaking it and denying Henry's entry." },
+                        { name: "Engine Vents: Gatling Gun", desc: "Charles uses his helicopter’s guns to resolve the problem, which ends up with Wilhelm Krieghaus and Henry dead, and the door not even scratched." },
+                        { name: "Engine Vents: Remote Access", desc: "Charles hacks into the mainframe but, instead of opening the door, activates a trapdoor that crushes Henry / sends him flying down a hole." },
+                        { name: "Records Library: Ninja Star", desc: "Henry throws a ninja star at Handsome Harold, but he hits the files instead." },
+                        { name: "Records Library: Falcon Kick", desc: "Henry tries to do the Falcon Kick and ends up burning himself to a pile of ashes once he steps on the floor." },
+                        { name: "Records Library: Do nothing", desc: "While Henry is thinking, Handsome Harold hears Charles through the earpiece saying, 'Oh man, that duck just blew right into the propeller. Oh, what a mess!'" },
+                        { name: "Air Duct: Shut off the power", desc: "Charles remotely shuts down the Airship’s power, but he ends up shutting down the whole power grid, causing the ship to fall." },
+                        { name: "Air Duct: I don’t need your help!", desc: "Henry tries to make it past the electrical defense by himself, but gets hit by an electric current that immediately kills him." },
+                        { name: "Cargo Bay: Sleeping gas", desc: "Charles attempts to incapacitate the guards, but the air current causes the gas to fly the wrong way. Henry is then gunned down." },
+                        { name: "Cargo Bay: Banana bomb", desc: "Charles launches a banana bomb, whose explosion kills Henry and the guards, causing the ship to fall to the ground." },
+                        { name: "Cargo Bay: Flashbang", desc: "Charles throws a flashbang which blinds everyone including Henry, who falls to his death while attempting to jump into the helicopter." }
+                    ],
+                    "Executive / Bounty Hunter Fails": [
+                        { name: "Bridge: Laser", desc: "Henry fires a laser toward Right Hand Man, but the recoil tosses him off the airship." },
+                        { name: "Bridge: Thruster", desc: "Henry tries to use 2 thrusters on the ball, but Right Hand Man shoots one of them and the ball goes out of control, tossing Henry into a wall." },
+                        { name: "Warehouse: Boost", desc: "Henry uses boosters on the ball to get past the coal, but hits a ramp near the door, knocking him out." },
+                        { name: "Warehouse: Spikes", desc: "The spikes fail to offer any protection against a giant piece of coal sent by Herb Stokes, as the ball is simply crushed by the coal, killing Henry." },
+                        { name: "Warehouse: Do nothing", desc: "Henry is crushed by a giant piece of coal, which he doesn’t notice." },
+                        { name: "Quarters Hallway: Metal Fist", desc: "Henry turns his right hand into metal, but he manages to only dent the door, while Henry himself groans in pain." },
+                        { name: "Quarters Hallway: Warp", desc: "Henry warps past the doors, but he cannot mentally handle the effects of being warped. He gets to Reginald, but falls to the ground, frozen." },
+                        { name: "Quarters Hallway: Do nothing", desc: "Henry slams into the final door as it shuts in front of him." },
+                        { name: "Brig (Damaged): Metal Bend", desc: "Henry tries to metal bend a piece of metal on the ground, but he instead ends up bending the airship’s propellers, causing it to crash." },
+                        { name: "Brig (Damaged): Robo Pants", desc: "Henry gets into mechanical trousers, walks up a wall, but falls off the roof since he didn’t fasten his harness." },
+                        { name: "Showdown: Fight", desc: "Henry attacks RHM, dealing small damage, but RHM retaliates by throwing bombs at Henry, killing him." },
+                        { name: "Showdown: Blitz", desc: "Henry deals 645 damage via a backdrop move, but RHM retaliates by firing a Chaingun at Henry, killing him." },
+                        { name: "Showdown: Magic", desc: "Henry activates Reflect on RHM, and then casts fire on him, which is reflected back at Henry, killing him." },
+                        { name: "Showdown: Yo-Yo Bash", desc: "Henry strikes RHM with a Yo-Yo, but RHM creates a shockwave that kills Henry." },
+                        { name: "Showdown: PSI", desc: "Henry uses PSI Flash, causing RHM to cry, but suddenly RHM fires a machine gun at Henry, killing him." },
+                        { name: "Showdown: Defend", desc: "Henry defends himself, but the Right Hand Man lashes out at Henry and violently grabs him, killing him." },
+                        { name: "Ventilation: Jet Boots", desc: "Henry uses Jet Boots to get across, but the boots are too heavy to go any higher, causing him to fall into the gap." },
+                        { name: "Ventilation: Beef Up", desc: "Henry swallows some Beef Up, and his legs gain strength, but they later explode from the extreme pressure." },
+                        { name: "Cargo Bay: Missile", desc: "Henry fires a missile, misses, and Captain Galeforce thinks the Toppats are attacking, ordering Charles to return fire. The airship crashes." },
+                        { name: "Cargo Bay: Parachute", desc: "Henry jumps out with a parachute, holding Reginald. When the parachute opens, Henry loses his grip on Reginald, who falls to his death." }
+                    ],
+                    "Pure Blooded Thief Fails": [
+                        { name: "Viewing Platform: Joy Buzzer", desc: "Henry attempts to use the Joy Buzzer to open the door. However, it turns the airship’s power off, causing it to fall to the ground." },
+                        { name: "Viewing Platform: Expanding Foam", desc: "After shaking it, the foam completely expands from the can, probably pushing Henry off the airship." },
+                        { name: "Viewing Platform: Bomb", desc: "There’s no place to take cover and the bomb explodes, taking Henry with it." },
+                        { name: "Surveillance Room: Computer", desc: "Henry plays 'Civ_V'. Soon he gets so caught up in the game that he forgets the time, and eventually gets caught by Cuppa Joe." },
+                        { name: "Surveillance Room: Elevator", desc: "Henry uses the elevator, only to find out that it is actually an escape pod. He is subsequently thrown out of the ship." },
+                        { name: "Engine Room: Teleporter", desc: "Henry uses the teleporter and finds himself in an endless white environment. The teleporter shorts out, leaving Henry there to starve." },
+                        { name: "Engine Room: Stretch Chewies", desc: "He attempts to extend his arm to the other platform, but catches a gear under it and is dragged into it." },
+                        { name: "Engine Room: Magic Pencil", desc: "Henry tries to draw a glider, but the drawing gets up and strikes him in the groin." },
+                        { name: "Brig: Wizard Magic", desc: "Henry attempts to use a magic power to open the door. However, he instead freezes himself." },
+                        { name: "Brig: Hack", desc: "Henry attempts to find a correct wire to open the door, but gets electrocuted and knocks himself out." },
+                        { name: "Brig: Power Glove", desc: "Henry tries using a Power Glove to open the door, but nothing happens. Dave Panpa laughs at him." },
+                        { name: "Vault: Clawpack", desc: "The ruby is apparently surrounded by electricity and shocks the claw, which malfunctions and hits Henry in the head." },
+                        { name: "Vault: Gravity Gun", desc: "Henry uses the Gravity Gun from Half-Life but presses the wrong trigger and blasts the ruby out of the ship." },
+                        { name: "Outer Wing: Shell", desc: "Henry takes a green shell from Mario. A gun is fired at him, the bullet ricochets, and Henry is thrown into the propeller blade and gets shredded." },
+                        { name: "Outer Wing: Propane Tank", desc: "Henry uses a Propane Tank to propel himself, but the tank explodes in the air. Jarsh Finx watches in disbelief." },
+                        { name: "Outer Wing: Umbrella", desc: "Henry uses an umbrella to get off of the propeller, but when he reaches the blade, he is sucked into it and gets shredded." },
+                        { name: "C.C.C: L. Cut Disc", desc: "Two lasers cut a circle around the crashed airship, after which two thrusters send the circular piece of land and everyone on it into space." },
+                        { name: "C.C.C: D.E.B Disc", desc: "A Dark Energy Blaster disintegrates everything, including Henry, Rupert Price, and the Center. (This unique fail has no message!)" },
+                        { name: "C.C.C: Crossed-Out Disc", desc: "The game 'crashes' while executing the plan (destroying the world), showing the fail screen glitching." }
+                    ]
+                }
+            },
+            ftc: {
+                title: "Fleeing the Complex",
+                subsections: {
+                    "Transfer Cell": [
+                        { name: "Play Dead", desc: "Henry pretends to have died. However, Grigori Olyat throws him down a trash chute and Henry ends up dead in the snow on impact." }
+                    ],
+                    "Presumed Dead Route": [
+                        { name: "Bail", desc: "Henry uses his parachute to jump out of the moving truck, only to find the guards Lemoy Kreutz, Lee Bumbler, Jimothy Johnston, and Danil Dolche waiting for him when he lands. He is gunned down." },
+                        { name: "Do nothing", desc: "Henry hesitates and is gunned down by Danil." },
+                        { name: "Cliffside Wreck: Warp Star", desc: "Henry grabs the warp star from the Kirby franchise and flies off to make his escape, crashing right into his old cell in West Mesa Penitentiary from Escaping the Prison, knocking him out and putting him back behind bars." },
+                        { name: "Airbag", desc: "Henry activates the truck's airbag, but it violently knocks him out of the cockpit and into the ravine, leading to his death." },
+                        { name: "Surrender", desc: "Henry raises his hands. Dmitri Johannes Petrov commends him for making the right choice. Once delivered back to The Wall, Henry is transferred into a maximum-security block." },
+                        { name: "Cells Hallway: Speed Shoes", desc: "Henry puts on Sonic's Speed Shoes and sprints away at high velocity, but he cannot stop in time and violently smashes into a wall." },
+                        { name: "Cells Hallway: Hide", desc: "Henry runs into an empty cell to hide. The security door promptly closes behind him, permanently trapping him inside." },
+                        { name: "Cells Hallway: Do nothing", desc: "Henry stands still and is immediately gunned down by guard Thormund Riloc." },
+                        { name: "Blockade: Web Throw", desc: "Henry tries to shoot webs like Spider-Man, but since his hands are still cuffed together, the movement fails and he faceplants hard on the floor." },
+                        { name: "Blockade: Tool Gun", desc: "Using Source Engine cheats, Henry flies through the roof via noclip. However, he is immediately kicked from the 'server' for cheating." },
+                        { name: "Blockade: Do nothing", desc: "Henry comes to a full stop right in front of heavily armed guards Friedrich Spielen and Haroldt Cüper." },
+                        { name: "The Yard: Boxer", desc: "Henry charges towards Cocca Colinski and gets knocked out cold in a stylized Punch-Out!! reference." },
+                        { name: "The Yard: Tank", desc: "Henry attempts to mount a tank but is instantly blasted away by an enemy tank gun in an Advance Wars style scenario." },
+                        { name: "The Yard: Building", desc: "Henry runs into a building and encounters Freddy Fazbear from Five Nights at Freddy's. It is heavily implied Freddy kills him and stuffs him into an animatronic suit." },
+                        { name: "Behind Truck: Sandwich", desc: "Henry turns into a heavy muscular character (Castle Crashers style) and beats up two guards, but reverts to normal right before finishing Gnewt, who kicks him in the crotch." },
+                        { name: "Behind Truck: Costume", desc: "Henry disguises himself as a Snowman. Guard Karl Pinkerton assumes an inmate named 'Frosty' is attempting a breakout and shoots him." },
+                        { name: "Car Chase: Shoot", desc: "Henry fires back at his pursuers but forgets to watch the road, crashing his truck violently into a tree." }
+                    ],
+                    "Convict Allies Route": [
+                        { name: "Storage Room: Distract", desc: "Henry attempts to distract guards by performing a stylized dance. The guards actually enjoy it and join in. Ellie decides to dance too, completely halting their escape progress." },
+                        { name: "Storage Room: Bounce Bros", desc: "In a reference to Mario & Luigi, Henry is too slow; Ellie lands directly on his back and breaks his spine, knocking them both out." },
+                        { name: "Storage Room: Tall Guy", desc: "Henry and Ellie disguise themselves in a long trench coat, but guards immediately recognize them when Henry raises his hand and says, 'Hey, buddy!'" },
+                        { name: "Outside Security: GraviToR v2.0", desc: "Ellie sends Henry upward in a localized gravity ball but forgets to restore gravity back to default, launching Henry sideways to his doom against the wall." },
+                        { name: "Outside Security: Judo Throw", desc: "Henry runs towards Ellie to execute a judo throw. Instead, she counters and launches Henry face-first into a wall." },
+                        { name: "Hallway Standoff: Sniper & Crossbow", desc: "Henry leaps into the air doing a flashy 720 no-scope, but accidentally shoots Ellie Rose through the chest once he hits the floor." },
+                        { name: "Hallway Standoff: Grenade & Taser", desc: "Henry tosses a grenade and Ellie shoots it with her taser, causing a massive accidental explosion that leaves a smoking crater in the corridor." },
+                        { name: "Hallway Standoff: Grenade & Crossbow", desc: "Ellie pins the grenade into Ace Apex's face with her crossbow. Realizing his impending doom, Ace performs a desperation suicide-charge at Henry." },
+                        { name: "Two Elevators: Pass by", desc: "They enter an elevator filled with hardened convicts (Dan the Man, Lil Mikey, Pierre) who mistake them for actual guards and violently beat them up." },
+                        { name: "Two Elevators: Blend in", desc: "Ellie covers by claiming they just transferred from the 8th floor. Guard Colby points out that the 8th floor is solely the cafeteria, realizes the lie, and draws his gun." },
+                        { name: "The Yard: Adrenaline", desc: "Henry injects adrenaline but mistakenly grabs guard Grigori instead of Ellie in his hyper-speed rush. Grigori counters and faceplants Henry, knocking him out cold." },
+                        { name: "The Yard: The KNEE", desc: "Henry hits Grigori with Captain Falcon's famous aerial move. A stylized 'YOU WIN. PERFECT.' banner pops up while Henry stands there smiling nervously, going nowhere." },
+                        { name: "The Yard: Hole in the Fence", desc: "The broken fence turns out to border a sheer cliffside. Henry runs straight off it, and Ellie gets accidentally pushed off by a fleeing convict behind her." },
+                        { name: "The Yard: Truck", desc: "Henry, Ellie, and several convicts stack into a getaway truck, only to look forward and realize there is absolutely no one sitting behind the wheel to drive it." }
+                    ],
+                    "Ghost Inmate Route": [
+                        { name: "Storage Room: Command Melody", desc: "Using the Wind Waker baton, Henry controls guard Isaac into a cell, but Heath Stone is entirely unaffected and angrily stares Henry down." },
+                        { name: "Storage Room: Pickpocket", desc: "Henry steals so many items that his inventory bag becomes too heavy to lift, ultimately tipping over and crushing him." },
+                        { name: "Storage Room: Sprint", desc: "Henry sprints past the guards, who quickly consult each other and shoot Henry down with a Spear of Shocks." },
+                        { name: "Outside Security: Longshot", desc: "The hookshot catches onto a cargo crate in an adjacent room. When reeled in, Henry flies at high speed and smashes into a closed door near Mike Mulligan." },
+                        { name: "Outside Security: Spring", desc: "Henry drops a Sonic-style spring. It makes so much noise that guard Horace Johnson turns around and pulls his Makarov pistol on him." },
+                        { name: "Elevator: Bungee", desc: "Henry ties a standard, non-elastic rope around his waist. When he jumps down the shaft, the lack of elasticity snaps his spine when the rope goes taut." },
+                        { name: "Elevator: Button", desc: "The elevator randomly stops on a different floor where a large squad of guards heading on their lunch break catch Henry red-handed." },
+                        { name: "Bowels: Plunger Boots", desc: "The plungers stick firmly to the floor plates before Henry can even take his first step across the pipeline gap." },
+                        { name: "Bowels: Balance", desc: "Henry tries to balance along the structural pipe, but the pipeline ruptures beneath his weight, sending him falling to his death." },
+                        { name: "Docks: Shadozer", desc: "Henry transforms into a stealthy shadow, but a sudden passing cloud blocks out the moon. Henry's body materializes halfway through solid matter, killing him." },
+                        { name: "Docks: Box", desc: "In classic Metal Gear Solid style, guards notice the suspicious box. Instead of checking it, they use it as a makeshift table to play Poker, trapping Henry inside indefinitely." },
+                        { name: "Outer Docks: Rocket", desc: "In a Kerbal Space Program reference, Henry accidentally activates the landing parachute first, causing the rocket to stall out and crash immediately." },
+                        { name: "Outer Docks: S.S. Annie", desc: "Henry tries to sail away, but guard Milosh Krakowski realizes the ship isn't scheduled to depart and attacks Henry with a knife." }
+                    ],
+                    "International Rescue Operative Fails": [
+                        { name: "Henry's Cell: Teleporter", desc: "Henry teleports and finds himself in a match of StarCraft II amidst a group of Protoss Zealots. They rush an enemy Protoss Colossus and get vaporized. Shortly after, a player named 'Bassen' messages: 'leave noob'." },
+                        { name: "Sonic Pulse", desc: "Henry activates a Sonic Pulse to blast through the blockades, but the intense localized frequency pops his own head instead." },
+                        { name: "Fake illness", desc: "Henry fakes a bad cough to lure Grigori. Grigori promptly hits him with a tranquilizer dart and sends him to a quarantine cell filled with lepers. Henry is left desperately knocking on the door." },
+                        { name: "Cookie", desc: "Henry eats the growth cookie from Alice in Wonderland, making him expand massively inside the cell until he smacks hard into the ceiling and wall, knocking himself out." },
+                        { name: "Cafeteria (Toppat): Undercover Agent", desc: "The Toppats reveal they have an active mole inside named Wallace Pemberton. However, when Wallace tries to call out Henry, he immediately slips up and blows his own cover to the other guards." },
+                        { name: "Cafeteria (Toppat): Neurotoxin", desc: "The Toppats lob a neurotoxin grenade into the room. Since Henry isn't wearing a gas mask, he suffocates along with every single guard in the room." },
+                        { name: "Airship: Magnet", desc: "Henry utilizes a high-powered magnet to pull himself to the airship. Instead, the massive airship is pulled out of the sky towards him, crashing directly into The Wall." },
+                        { name: "Slingshot", desc: "Henry launches himself via a massive slingshot toward the airship hull, but fails to enter and splats directly against the outer metal structure." },
+                        { name: "Cafeteria (Gov): Bubble Shield", desc: "Henry drops a stationary bubble shield to block bullets. Since the shield cannot move, Henry remains trapped inside while guards Willie Wagner, Nadya Merakova, and Joe Joshin surround it with guns drawn." },
+                        { name: "Cafeteria (Gov): Earthbend", desc: "Henry starts earthbending, knocking out Nadya and deflecting Willie's bullets. However, guard Kado Ito turns out to be a superior Earthbender and hurls boulders at him. Henry blocks two but is knocked out cold by the third as a GTA 'WASTED' banner appears." },
+                        { name: "Fire Escape: Charles", desc: "Charles pulls off his signature move and crashes his helicopter straight into the fire escape structure, killing Henry and guard Sten Villo." },
+                        { name: "Snipe", desc: "Charles tries to pick off guard Sten Villo from afar with a sniper rifle but overcorrects and inadvertently fires the high-caliber bullet through Henry instead." },
+                        { name: "Helipad: Leap down", desc: "Henry jumps off the external stairs. Charles wasn't expecting an early jump and fails to position the chopper to catch him, leaving Henry to fall while pilot Alex Kempter shoots the chopper down." },
+                        { name: "Tackle Kerdrew", desc: "Henry tackles guard Kerdrew Johensen, but Toppat sniper Alex Kempter uses a bazooka to shoot down Charles' helicopter, leaving Henry stranded under fire." },
+                        { name: "Run to the Helicopter", desc: "Henry completely ignores incoming fire and sprints for the open chopper door. He is instantly gunned down by Kerdrew while Alex's heavy weapons blow up the extraction vehicle." }
+                    ]
+                }
+            },
+            ctm1: {
+                title: "Completing the Mission: Part 1",
+                subsections: {
+                    "Cleaned Em' Out Route": [
+                        { name: "Cargo Stopped: Toppat Box", desc: "Recycling his classic tactic from Breaking the Bank, Henry hides inside a cardboard box. Toppat members Thomas Chipz and Filbert Philbert spot the box, but are far too lazy to carry it onto the train, leaving Henry behind as the train departs." },
+                        { name: "Prop", desc: "Henry disguises himself as a bush to sneak onto the tracks, but Thomas and Filbert get suspicious and set the bush on fire with a lighter. Henry lets out a muffled scream as he burns to a crisp, prompting Chipz to say, 'Oh, it was a fake.'" },
+                        { name: "Passenger Car: Mannequin", desc: "Henry freezes up and pretends to be a store mannequin. Chipz picks him up and acts goofy with him, eventually sticking Henry's head right out of the high-speed window, instantly decapitating him. (Pressing 'F' on your keyboard triggers a 'Respects' achievement and deducts $1000)." },
+                        { name: "Sit", desc: "Henry sits quietly between Stanley Grass and Jim Pulp. Jim grumbles that the seat is reserved. When the actual owner returns and stares at him, Henry begins sweating profusely until security detains him." },
+                        { name: "Top of the Train: Do Nothing", desc: "Henry stands idly on the roof and gets violently smashed into pieces by the low clearance of an oncoming railway tunnel entrance." },
+                        { name: "Pinchers", desc: "A giant mechanical pincher cursor from RollerCoaster Tycoon reaches down, plucks Henry off the train roof, and drops him directly into a nearby river where he drowns." },
+                        { name: "Window", desc: "Henry tries to dive back into the passenger car, but the automated glass window slams shut right before impact, causing Henry to splat against it and fall off the tracks." },
+                        { name: "Storage Bay: Infini3", desc: "Henry attempts to store the massive loot inside an Infini3 storage cube. Despite the manual claiming infinite capacity, storing a single chest fills it up. The cube glitches and forcefully purges space, releasing an entire active naval cargo ship (the USS Bomy) inside the rocket structure, tearing it apart." },
+                        { name: "Leafmöde", desc: "Henry tries to apply the Leafmöde setting to a museum painting but accidentally drops the device onto the floor. The mechanism triggers globally, turning the entire orbital rocket and Henry into a giant, harmless leaf. (A blue Among Us crewmate can be found on a crate here for an achievement)." }
+                    ],
+                    "Triple Threat Route": [
+                        { name: "Starting Area: Parachute", desc: "Henry and Ellie parachute down into the heavily guarded launch site parking lot. Landing completely exposed under a hail of bullets, Henry dives under a car for a weapon, only to find a basic 9mm ammunition box and a standalone scope." },
+                        { name: "Parasol", desc: "Henry and Ellie use colorful parasols to float down gracefully onto the air traffic tower. A Toppat named Byeah spots them. Instantly, a Toppat comrade builds a giant timber fort (Fortnite style) in a split second and snipes them out of the sky. (Features a collectible brown crewmate)." },
+                        { name: "Wings", desc: "Henry and Ellie equip wings on their arms to swoop elegantly down into the open rocket bay. They miscalculate their glide trajectory, slam flat against the solid steel hull of the rocket, and drop to the concrete below. (Pilotwings 64 reference)." },
+                        { name: "Rocket Boarding: Build (Henry)", desc: "In a Minecraft homage, Henry uses basic dirt blocks to construct a floating bridge to the rocket door. He unexpectedly runs out of blocks, steps forward into empty space, and dies from fall damage, dropping leather boots, a stick, and a cooked porkchop." },
+                        { name: "Throw (Ellie)", desc: "Ellie grabs Henry, spins him around like Bowser in Super Mario 64, and launches him toward the rocket. He flies only a few feet short of the threshold and plummets to his death." },
+                        { name: "Climb Down and Run", desc: "Henry and Ellie rappel down the control tower using a rope and try to sprint up the massive rocket gangplank. They severely underestimate how long the ramp is and both collapse onto the floor out of pure stamina exhaustion before reaching the halfway mark." },
+                        { name: "Combo Time!: Do Nothing", desc: "Henry and Ellie freeze in place, smash into the side of the military helicopter, and fall straight down to the launch pad." },
+                        { name: "Net", desc: "Charles fires a containment net from his chopper. It completely wraps up Henry and Ellie, pinning them flat against the rocket's glass cafeteria window like bugs." },
+                        { name: "Hand", desc: "Charles flies close and extends his hands for an epic high-five. Henry and Ellie enthusiastically high-five him back, letting go of their handholds and immediately falling out of the sky." },
+                        { name: "Cafeteria: Downgrader", desc: "Henry presses a button that causes the entire game world to revert to a poorly drawn, MS-Paint style stick animation. The Toppat guards find their drawings of guns useless, so they use the solid lines to physically beat up Henry and Ellie instead." },
+                        { name: "Fusion", desc: "Henry and Ellie fuse Dragon Ball style to become Ellry, an entity possessing Ellie's combat prowess and Henry's luck. Toppat elite Kabbitz steps up, trading high-speed punches before overpowering Ellry, blasting them out the window where they defuse into a crater." },
+                        { name: "Improvise: Ellie’s Plan", desc: "The trio follows Ellie's plan to overload the rocket's primary engine reactor while Charles waits at the exhaust port for extraction. Due to bad comms, neither party can find the exit point in the maze. The reactor reaches critical mass, vaporizing the entire facility." },
+                        { name: "Improvise: Charles’ Plan", desc: "Ellie wastes valuable time debating the structural sanity of Charles' plan (which involves crashing his helicopter into the rocket structure). By the time Henry outvotes Ellie to try it, the rocket has already ignited and ascended far out of the helicopter's operational flight ceiling." }
+                    ]
+                }
+            },
+            ctm2: {
+                title: "Completing the Mission: Part 2",
+                subsections: {
+                    "Valiant Hero Route": [
+                        { name: "Orbital Station: Drop Off", desc: "Charles flies his spaceship directly towards the station hull to drop Henry off. The orbital security grid detects the vessel and opens fire with heavy defensive lasers, blowing them to pieces." },
+                        { name: "Beam Aboard", desc: "Charles attempts to teleport Henry directly into the command bridge. Henry materializes face-to-face with an armed Sven Svensson, who immediately raises his blaster and fires." },
+                        { name: "Air Cannon", desc: "Henry is launched towards the station inside a localized, transparent oxygen bubble. Charles keeps him company over the comms, but Henry takes too long maneuvering and suffocates inside the bubble." },
+                        { name: "Orbital Hull: Accurate Laser Shot", desc: "Charles fires a heavy weapon from his ship to slice open a breach for Henry. The thermal spike alerts Burt Curtis, who immediately maximizes the station's emergency bulkheads, slicing Henry perfectly in half." },
+                        { name: "Hot Knife", desc: "Charles instructs Henry to deploy a superheated thermal knife tool from his helmet. Henry fails to grip it properly, and the tool floats away uselessly into deep space. (Unlocks the 'Greasy Delight' achievement)." },
+                        { name: "Door's Stuck!: Hack", desc: "Charles attempts to bypass the security lock via remote password cracking. After cycling through several incorrect inputs, he casually admits over the radio that he has no clue what he is doing." },
+                        { name: "Lift", desc: "Henry and Charles attempt to manually hoist the heavy security blast door open. The automated hydraulics override them, crushing Henry's body completely while Charles screams in agony over his crushed hands." },
+                        { name: "Escape Pods: Luxury Pod", desc: "Henry and Charles slip into an escape pod labeled 'LUXURY', only to find six Toppat elites lounging inside. Charles asks if they can squeeze in, prompting the elites to draw their blasters simultaneously. (Contains a cyan crewmate collectible)." },
+                        { name: "Occupied Escape Pod", desc: "They breach a different pod containing a panicked Toppat member. Startled, the member hits the emergency reverse thruster overrides, causing the pod to fly backward into the corridor and crush Henry and Charles." }
+                    ],
+                    "Special BROvert Ops Route": [
+                        { name: "Turret Roof: Stomp", desc: "Henry tries to manually stomp the targeting array of a surface-to-air missile turret. The mount gives way, causing Henry to fall directly into the line of fire as a tracking missile detonates in his face." },
+                        { name: "Panel", desc: "Henry rips out the main wiring harnesses of the SAM turret. This accidentally sends an override fire command to every single missile bank, targeting Charles' helicopter. Charles barely has time to comment on the error before his chopper gets blown out of the sky." },
+                        { name: "Cupcake", desc: "Henry stops to unwrap and eat a random cupcake. While he is chewing, the automated turret tracks Charles' helicopter and completely obliterates it with a surface-to-air missile." },
+                        { name: "Cross Over: JetPod", desc: "Charles deploys an emergency insertion JetPod to bridge the gap. The automated pod miscalculates its landing vector and squashes Henry flat on the roof." },
+                        { name: "Invisible Bridge", desc: "Charles activates a high-tech invisible bridge next to the roof line. Since Henry cannot see where the collision boxes actually are, he confidently steps off the roof ledge into empty air and falls to the ground." },
+                        { name: "Storage Bay: TV Broadcast", desc: "Charles lowers a massive television display beneath his chopper to broadcast a comedy show, attempting to distract the Toppats. Henry gets completely distracted by the show himself and starts laughing out loud, alerting every guard in the bay." },
+                        { name: "Subsonic Wave", desc: "Charles warns Henry to cover his ears before emitting an experimental low-frequency wave designed to stun personnel. The wave is over-amplified, completely squishing the structural contents of the storage bay into dust." },
+                        { name: "Engine Room: Wrench", desc: "Henry attempts to sabotage the primary drive engine by hitting it with a heavy pipe wrench. The kinetic impact fixes a mechanical misalignment, upgrading the engine output and triggering an immediate early rocket launch." },
+                        { name: "Power Button", desc: "Henry presses a prominent 'OFF' button on the console. It does absolutely nothing to the engine; instead, an external defense laser deploys from the rocket chassis and targets Charles' chopper." },
+                        { name: "Leaders Hall: Painting Portal", desc: "In a Super Mario 64 homage, Henry dives into a portrait of former leader Jaques Kensington. He drops onto a platform inside the painting where the simulated leader pulls a revolver and guns him down." },
+                        { name: "Bug Juice", desc: "Henry drinks an experimental serum that turns him into a tiny housefly. He begins buzzing across the launch pad toward the cockpit, but the chemical effects expire mid-flight, turning him back to human size while suspended 200 feet in the air." },
+                        { name: "Cockpit: Sleep Dart", desc: "Charles fires a high-velocity tranquilizer dart from his chopper armor. The dart lacks the structural integrity to pierce the reinforced cockpit safety glass and simply sticks to the window while Sven stares at it." },
+                        { name: "IR Sniper", desc: "Charles attempts to pick off Sven through structural walls using a thermal sniper rifle. While trying to steady his aim, Charles completely loses aerodynamic control of his helicopter, crashing into the superstructure while Sven continues ranting." }
+                    ]
+                }
+            },
+            ctm3: {
+                title: "Completing the Mission: Part 3",
+                subsections: {
+                    "Jewel Baron Route": [
+                        { name: "Space Scooter: Timeout", desc: "Henry stalls out and hesitates in space, allowing the orbital station's localized point-defense lasers to cleanly vaporize him." },
+                        { name: "Barrel Roll", desc: "Henry executes continuous barrel rolls on his scooter to dodge incoming lasers (Star Fox style). The Toppats adapt and launch a wide-radius smart bomb, blowing him up." },
+                        { name: "Lightspeed", desc: "Henry overrides the engine to lightspeed. The extreme G-force causes him to lose his manual grip on the handlebars; the scooter flies off into deep space, leaving Henry stranded to be picked off by security." },
+                        { name: "Gravity Pit: Leap", desc: "Henry attempts to manually jump across a massive structural gap in the station floor, failing to generate enough velocity and falling directly down the engineering shaft." },
+                        { name: "Pole Vault", desc: "Henry uses a vaulting pole to cross the pit, but the composition of the floor plates launches him at a perfect 90-degree angle straight into the structural ceiling." },
+                        { name: "Catapult", desc: "Henry steps into a mechanical catapult system, which malfunctions upon firing and hurls him directly downward into the dark chasm." },
+                        { name: "Ramp", desc: "Henry attempts to clear the gap driving a motorized kart off a ramp. He clips the far lip of the ledge, knocking himself out. The vehicle rolls backward into the pit before he can regain consciousness." },
+                        { name: "Rocket", desc: "Henry mounts a small solid-fuel rocket to cross the chasm. The guidance computer fails, diving straight down into the pit and exploding on impact." },
+                        { name: "Bridge", desc: "Henry tries to lay down a basic wooden plank to walk across, but the plank is a few feet too short, tipping over as soon as he steps past the center of gravity." },
+                        { name: "Cannon", desc: "Henry climbs into a heavy circus cannon. Upon ignition, the back-blast completely burns him to a crisp inside the barrel rather than projecting him forward." },
+                        { name: "Station Vault: Eject", desc: "Henry frantically hits a prominent button on the main terminal, which activates a localized garbage disposal hatch beneath the giant Romanian Emerald, blasting it into deep space." },
+                        { name: "Wallclip", desc: "Henry inputs a Garry's Mod style clip cheat to pass through the vault door. The engine physics break, causing him to fall through the map geometry and out of the active game." },
+                        { name: "Smash", desc: "Henry screams to channel his inner anime strength and punches the vault door. The kinetic feedback causes an atomic-level chain reaction, blowing up the entire space station." },
+                        { name: "Gamma Lounge: Chance Time", desc: "In a Mario Party style turn, Henry rolls a pair of virtual dice to resolve the encounter. The random event outcome forces Henry to cleanly hand over the Emerald to the Right Hand Man." },
+                        { name: "Emerald", desc: "Henry picks up the massive Emerald and tries to hurl it at his attackers. Due to its sheer physical weight, it drops right at his feet. The Right Hand Man shoots him and safely reclaims the jewel." },
+                        { name: "Super Weapon: Super Henry", desc: "Henry tries to channel the emerald's energy to achieve a Super Sonic form. The transformation fails because he only has one emerald instead of seven, leaving him exposed to be vaporized by the station's superweapon core." }
+                    ],
+                    "Pardoned Pals / Toppat Recruits Fails": [
+                        { name: "Parking Lot: Rope + RPG", desc: "Henry and Ellie attempt a combined weapon tactic. When they hurl the RPG launcher into the air to coordinate a shot, it twists 180 degrees, targets them, and explodes upon hitting the ground." },
+                        { name: "Controller + Wing", desc: "They link an external RC controller to a pair of mechanical wings. Upon activation, the flight surfaces default to maximum vertical ascent, flying away into the upper atmosphere without them." },
+                        { name: "Controller + RPG", desc: "They wire the flight controller directly to a heavy RPG rocket to manually steer it into the Wall soldiers. The propulsion speed is far too slow; a Wall main battle tank tracks their position and obliterates them before the rocket arrives." },
+                        { name: "Launch Hall: Disguise Kit", desc: "Henry utilizes a spy device to disguise himself as the base Commander. The device simply gives him a cardboard mask of the Commander's face, which the guards notice instantly." },
+                        { name: "CorrupTick", desc: "Henry deploys a digital glitch insect. The insect physically bites the game engine, completely corrupting the asset rendering. The scene reboots into a glitched mess of missing textures, broken audio loops, and inverted character models." },
+                        { name: "Collapse!: Grapple", desc: "Ellie fires a high-tension grapple line to pull Henry to safety. The kinetic line snaps him violently against the solid exterior metal of the launch deck, causing a fatal impact." },
+                        { name: "Catch", desc: "Henry successfully catches Ellie's hand as she hangs over the ledge, but his combined physical weight pulls them both down, sending them falling down the rocket shaft." },
+                        { name: "Do nothing", desc: "Henry hesitates during the structural bridge collapse, failing to reach for Ellie's hand or the emergency access railings, falling to his death." },
+                        { name: "Faction Friction: The Wall", desc: "Faced with overwhelming numbers, they choose to surrender to Dmitri and Grigori. They are escorted back to the maximum-security wing of The Wall and frozen solid inside blocks of ice." },
+                        { name: "Faction Friction: None", desc: "They execute a blind leap away from the platform, and Ellie anchors them to the launching rocket hull using a tactical knife. As the rocket clears the atmosphere, they quickly realize they cannot breathe in the vacuum of space." }
+                    ]
+                }
+            },
+            ctm4: {
+                title: "Completing the Mission: Part 4",
+                subsections: {
+                    "Stickmin Space Resort Route": [
+                        { name: "Jungle Trail: Timeout", desc: "Henry fails to react in time while riding his scooter, slamming straight into an automated security checkpoint barrier at high speed." },
+                        { name: "Limbo", desc: "Henry tries to dynamically limbo underneath the low security gate. He cannot lean his spine far enough; his torso collides with the iron rail, snapping his body cleanly into two pieces." },
+                        { name: "Jump", desc: "Henry tries to jump over the barrier. He clears the height manually, but his scooter hits the gate and explodes, leaving Henry to fall and sink into a patch of soft concrete below." },
+                        { name: "Onramp: Ramp", desc: "Henry drives up a construction ramp to clear a squad of Toppats. While airborne, a blue winged shell (Mario Kart style) locks onto him, detonating and reducing him to structural ash." },
+                        { name: "Crate", desc: "Henry smashes through a wooden cargo crate blocking the path. The crate turns out to be an explosive ordnance storage unit, instantly blowing him up." },
+                        { name: "Closed Entrance: Timeout", desc: "Henry freezes up as he approaches the secure boarding area, driving his scooter directly into the solid metal skin of the rocket." },
+                        { name: "Battering Ram", desc: "Henry deploys a motorized heavy ram on the front of his scooter. The sudden weight distribution shifts the center of gravity, causing the scooter to tip forward and flip over violently." },
+                        { name: "Drill", desc: "Henry activates a heavy mining drill attachment to pierce the outer hatch. The drill bit fails to bite into the hull; instead, the rotational torque spins the scooter and Henry around rapidly until he is thrown off into a structure wall." },
+                        { name: "Top of the Rocket: Timeout", desc: "Henry stands still on the external hull, allowing Toppat marksman Jacked Hughman to adjust his aim and shoot him after missing several initial shots." },
+                        { name: "Hammer (Left)", desc: "Henry tries to manually smash the cockpit glass using a standard ball-peen hammer. The glass is reinforced; he runs out of time and gets shot down by defensive small arms." },
+                        { name: "Hammer (Middle)", desc: "Henry miscalculates his swinging arc entirely and winds up hitting himself directly on top of his own head with the heavy hammer." },
+                        { name: "Tethered!: Timeout", desc: "Henry does nothing to resolve the military harpoon line. The orbital rocket runs completely out of liquid fuel trying to pull against the anchor and plummets back to Earth." },
+                        { name: "Full Speed", desc: "Henry overrides the main thrusters to maximum velocity, cleanly breaking the military harpoon tether. A 'Mission Complete' screen briefly displays before the engines run out of gas before escaping gravity, causing the rocket to crash." },
+                        { name: "Stage", desc: "Henry manually disconnects the auxiliary thruster arrays. He uncouples the wrong stage, causing the primary payload and main cabin body of the rocket to drop back down to Earth." }
+                    ],
+                    "Free Man Route": [
+                        { name: "Orbital Cell: Remote", desc: "Henry swings his legs up to hit an emergency remote control on the cell wall. The button activates a waste purge hatch directly beneath him, ejecting him into space as an Among Us banner reads: 'Henry was not The Impostor.'" },
+                        { name: "Inner Strength", desc: "Henry tries to break the high-grade military steel handcuffs through sheer muscle definition. The cuffs don't budge, and he strains his arms completely out of their sockets." },
+                        { name: "Orbital Cell: Lockpick", desc: "Henry tries to pick the door lock. The door has no physical lock. If clicked five times, the game gets annoyed, manually renders a keyhole, and lets Henry open it, only for a guard to instantly hold him at gunpoint." },
+                        { name: "Melt Ray", desc: "Henry fires a futuristic plasma weapon at the door. The beam refracts internally, melting the gun in his hands and burning his fingers rather than damaging the door." },
+                        { name: "Bomb", desc: "Henry sets a standard dynamite charge to blast the door open, realizing entirely too late that the blast radius covers the entire interior square footage of his small cell." },
+                        { name: "Weapon: Underbarrel Grenade", desc: "Henry fires a high-explosive grenade at a squad of Toppats. The blast punches a wide hole through the external hull plate, creating an atmospheric vacuum that sucks Henry and the guards out into deep space." },
+                        { name: "Big Sword", desc: "Henry clean-cleaves a Toppat using a massive anime buster sword. The downward momentum drives the heavy blade deep into the steel deck plates, leaving Henry completely unable to pull it out when the other guards aim at him." },
+                        { name: "Cafeteria: Harden", desc: "Henry uses an ability to turn his entire body into solid granite. The Right Hand Man walks up and casually shatters him into pebbles with a simple punch." },
+                        { name: "Sweep the Legs", desc: "Henry tries to execute a martial arts sweep on the Right Hand Man's legs. Since the RHM's lower limbs are composed of reinforced cybernetic steel, Henry only succeeds in shattering his own leg bones." },
+                        { name: "Solar Dash: Timeout", desc: "Henry hesitates while sprinting across the external solar arrays, allowing automated tracking systems to shoot him cleanly through his left eye." },
+                        { name: "Fire Missiles", desc: "Henry triggers a mini-missile from his suit. He fires it while it is still mechanically locked to his shoulder harness, causing the ordnance to detonate locally, killing both himself and the Right Hand Man." },
+                        { name: "Positron Refractor", desc: "Henry deploys an energy shield that successfully reflects the Right Hand Man's targeting lasers. The RHM simply closes the distance and smashes Henry's skull with a physical punch." },
+                        { name: "Escape Plan: Go to Earth", desc: "Henry leaps out of the orbital station directly into the atmosphere, expecting his high-tech nanosuit to handle reentry heating. The suit fails, reducing him to atmospheric ash." },
+                        { name: "Left Satellite", desc: "Henry flies to a left satellite intending to command it to fire on the station. The array is a standard civilian communication relay with no weapon mounts. Burt Curtis traces the network input and coordinates the RHM to eliminate him." },
+                        { name: "Central Satellite", desc: "Henry boards the central satellite and commands its heavy weapon to fire on the space station. The array is locked facing down, firing a massive laser directly into Earth instead while the RHM tracks him down." }
+                    ]
+                }
+            },
+            ctm5: {
+                title: "Completing the Mission: Part 5",
+                subsections: {
+                    "Capital Gains Route": [
+                        { name: "Train Assault: Do nothing", desc: "Henry and Ellie ride a stolen tank alongside the train but fail to take evasive action, allowing the train's heavy defensive turrets to cleanly gun them down." },
+                        { name: "Swords", desc: "Ellie attacks guard Fred with a sword while Henry uses a blade to deflect oncoming small arms fire. Henry gets so focused on his swordplay that he forgets to steer the tank, running over Ellie after she falls off." },
+                        { name: "Hunker", desc: "They pull their heads inside the heavy tank armor for safety. Completely blind to the terrain ahead, they drive the tank directly into a solid rock mountain face while the train safely enters a tunnel." },
+                        { name: "Crash Site: Purse of Holding", desc: "They try to pack the entire Toppat gold reserve into a magical dimensional pouch. The process takes entirely too long, allowing the Right Hand Man to arrive and incinerate them with his cybernetic eye laser. (Features an orange crewmate)." },
+                        { name: "Force Lift", desc: "Ellie attempts to use the Force to levitate the entire heavy currency container into the sky. She applies too much lift vector, sending the money container flying off into the upper atmosphere, leaving Henry completely speechless." },
+                        { name: "Floating Cart: Shell Bounce", desc: "They hurl a green turtle shell at the Right Hand Man, bouncing it off his armor multiple times. Annoyed by the tracking mechanic, the RHM intercepts the shell mid-air and hurls it straight into Henry's face." },
+                        { name: "Needle", desc: "Henry uses a basic sewing needle to pop the high-altitude lift balloon supporting their cart. The heavy cargo drops instantly, crushing Henry and Ellie, while the RHM flies away safely using his rocket boots." }
+                    ],
+                    "Little Nest Egg Route": [
+                        { name: "Tank Attack: Fire", desc: "Henry commands the main battle tank to fire its heavy cannon at the train engine. The trajectory calculation is way off; the shell sails high over the tracks and blows up a completely random plateau miles away." },
+                        { name: "Join the Caravan", desc: "Henry drives his vehicle directly into a civilian convoy alongside a man in a pickup truck. A Toppat scout tracks the anomaly and immediately shoots Henry through the windshield." },
+                        { name: "Traintop Sprint: Do nothing", desc: "Henry hesitates while running along the roof of the moving train cars, allowing an elite guard mounted on a roof turret to cleanly pick him off." },
+                        { name: "Inside", desc: "Henry executes a dramatic dive through an open train window to get inside. He lands directly in a security compartment filled with five fully armed Toppats, after accidentally knocking out a sixth one upon entry." },
+                        { name: "Commandeer", desc: "Henry leaps from the train roof to jump onto a passing pickup truck, grabbing the lip of the truck bed. The passenger inside looks at him with pure disgust and casually kicks his fingers off the ledge." },
+                        { name: "Conductor: Fight (Mr. Macbeth)", desc: "Henry engages train conductor Mr. Macbeth in a classic RPG turn-based battle, dealing a measly 1 point of damage. Mr. Macbeth counters by spending his turn firing a heavy automated volley that drains Henry's health bar." },
+                        { name: "Conductor: Act (Bribe)", desc: "Henry tries to offer Mr. Macbeth a direct financial percentage of the stolen Toppat cash. Macbeth points out that the money belongs to the clan anyway, pulls a high-caliber sniper rifle, and shoots Henry through the heart." },
+                        { name: "Conductor: Mercy (Spare)", desc: "Henry selects the option to spare his opponent. Mr. Macbeth states that Henry clearly isn't taking this tactical engagement seriously and unleashes an orbital-style laser blast that vaporizes him." },
+                        { name: "Getaway: By Land", desc: "Henry hooks up the locomotive controls to full speed. He cleanly uncouples the passenger units from the money car, but since no one is actually in the cab to brake, the train speeds past the launch pad and smashes into a cliff." },
+                        { name: "Getaway: By Air", desc: "Henry deploys a high-impulse springpad beneath the train chassis as guards close in. The springpad fires, but Henry loses his physical grip on the safety handle during acceleration, falling to the tracks while the money car flies away." }
+                    ]
+                }
+            },
+            ctm6: {
+                title: "Completing the Mission: Part 6",
+                subsections: {
+                    "Master Bounty Hunter Route": [
+                        { name: "Front Gate: Close Combat", desc: "Henry attempts a stealth takedown on a front gate sentry. The guard counters his arm bar, overpowers him through basic leverage, and slams him flat onto the concrete floor." },
+                        { name: "Stealth", desc: "Henry crawls prone beneath the guard's line of sight. An active stealth detection meter appears over the guard's head and fills up completely. The guard spots the UI element, follows it to Henry, and draws his weapon." },
+                        { name: "Dance-Off", desc: "Henry tries to break the tension by performing the Fortnite default dance in front of the sentry. The guard breaks character instantly and shoots him down with his service rifle." },
+                        { name: "Doorway: Cluster Charge", desc: "Using a structural breaching device supplied by team member Turtle, Henry slides a bomb under the door at the RHM. The charge bounces off a crate inside, rolls back under the door gap, and detonates directly beneath Henry's squad." },
+                        { name: "Dogpile", desc: "Henry, Frog, Eel, and Turtle hurl their bodies onto the Right Hand Man in a massive wrestling pile. The RHM channels his cybernetic servo motors, generating enough force to cleanly break the pile and scatter them." },
+                        { name: "Doorway: Dance-Off", desc: "Henry once again tries to initiate a tactical dance-off by default dancing in front of the Right Hand Man. He is instantly shot down by a high-caliber wrist blaster." },
+                        { name: "Face to Face: Rock Paper Scissors", desc: "Henry challenges the Right Hand Man to a match of Rock Paper Scissors. Henry plays Scissors; the Right Hand Man counters by deploying a literal laser blaster from his hand, vaporizing Henry's option and Henry himself." },
+                        { name: "Self-Destruct", desc: "Henry activates an emergency self-destruct function. Instead of producing an explosive shockwave, his model simply crumbles into a pile of gray dust as a standard stone tombstone drops from the ceiling to mark his spot." },
+                        { name: "Face to Face: Dance-Off", desc: "Henry attempts the default dance on the Right Hand Man a third time. Before his first animation frame can even complete, the RHM levels him with a physical punch to the jaw." },
+                        { name: "Bounty: Finish Him", desc: "Henry successfully hurls the heavily damaged RHM off a high gantry bridge to his death. A nearby Toppat grunt avenges his commander by immediately sneaking up behind Henry and kicking him off the same ledge." },
+                        { name: "Bounty: Rewire", desc: "Henry splices the cybernetic logic gates inside the RHM to force an alliance change. They enter the cockpit to threaten Sven Svensson. Sven logically asks the RHM why he is following the cop who jailed Reginald. The RHM remembers his true programming and kicks Henry out of the rocket." },
+                        { name: "Bounty: Dance-Off", desc: "Henry attempts a final default dance on the bridge structure. Before he can complete a single loop, an automated Government main battle tank drives through the wall and runs him over completely." }
+                    ],
+                    "Toppat Civil Warfare Route": [
+                        { name: "The Plank: Plead", desc: "Henry drops to his knees on the execution plank and begs Ellie for his life. Ellie shows absolutely zero emotional interest in his excuses and commands her firing squad to execute him." },
+                        { name: "Chainsaw", desc: "Henry pulls a chainsaw and cuts the wooden plank in half, expecting cartoon physics to keep his suspended side floating while the airship drops. Standard physics override his logic, and Henry plunges down to the earth." },
+                        { name: "Save State", desc: "Henry utilizes a digital UI menu to save his exact state. The action fails to resolve his current tactical dilemma; Ellie immediately shoots him through his knee anyway. (Using this state and running Jewel Baron's Load Save loops back here)." },
+                        { name: "The Brig: Mind Crystal", desc: "Henry uses a Sims style mind crystal on a brig sentry. The guard's pathing computer glitches due to his wide hat asset blocking the doorway geometry. He screams 'Schalooob!', breaks programming, draws his pistol, and shoots." },
+                        { name: "Toppy", desc: "Henry deploys a Super Mario Odyssey style hat companion to possess the guard and open the cells. Once freed, ally Geoffrey Refbort refuses to believe Henry is actually himself inside a guard's body and throws him out of the airship hull." },
+                        { name: "A Few Ideas: The Good Gents", desc: "Henry and his loyalists breach the command bridge to challenge leadership. An enraged Right Hand Man activates his primary cybernetic eye array, firing a wide thermal beam that completely incinerates Henry's squad." },
+                        { name: "Midnight Surprise", desc: "Henry's team waits until midnight to rig the primary airship infrastructure with plastic C4 charges. They detonate the sequence while still sitting inside the central air ducts, blowing themselves up along with the ship. (Contains a pink crewmate)." }
+                    ]
+                }
+            },
+            ctm7: {
+                title: "Completing the Mission: Part 7",
+                subsections: {
+                    "Toppat King Route": [
+                        { name: "Control Tower: Accurate Targeting", desc: "Henry aims an assault rifle at the incoming government helicopter pilot's head with a displayed 95% hit chance. He fires four cinematic shots; every single round misses due to bad luck, and the pilot turns the minigun on him." },
+                        { name: "Super Punch", desc: "Henry leaps out of the tower window to physically punch the helicopter out of the sky. He successfully deflects the vehicle, but quickly remembers he is suspended 150 feet in the air with no flight gear, falling to his death." },
+                        { name: "Inside Heli: Abandon", desc: "Henry abandons Reginald to military custody and steals a chopper to head to the space station. The Toppat orbital defense grid notes an unverified military vehicle approaching and obliterates Henry with a localized turrets barrage." },
+                        { name: "Helicopter", desc: "Henry attempts a Charles style strategy and drives the stolen helicopter directly into the control tower structure, killing himself and everyone inside the room." },
+                        { name: "Under the Rocket: Boomerang", desc: "Henry hurls a classic wooden boomerang to knock out three government soldiers. The weapon loops beautifully, knocking out all three targets before returning and striking Henry directly in the forehead, knocking him out cold." },
+                        { name: "Revolver", desc: "Henry initiates a Red Dead Redemption style Deadeye tracking sequence to resolve the engagement. He spends too much time locking his targets manually, allowing a standard soldier to shoot him through the chest." },
+                        { name: "Back to Back: Summon", desc: "Henry channels an old-school internet Shoop Da Whoop meme from the moon to wipe out the squad. By the time the energy beam charges and fires, a full week has passed within the game engine, leaving the area completely empty." },
+                        { name: "Charge", desc: "Henry lets out a battle cry and executes a blind tactical sprint directly into open ground, where he is immediately cut down by a crossfire of automated military rifles." },
+                        { name: "Style On 'Em", desc: "Henry and the Right Hand Man try to execute a highly stylized tag-team combat maneuver. Henry spends his entire turn doing a flashy spin that only subdues one grunt, leaving them completely exposed to be surrounded and detained." },
+                        { name: "Driving Up: Timeout", desc: "Henry hesitates while driving the getaway jeep up the boarding ramp. Driver Hershell Brinkman slams on the emergency brakes, causing the unbuckled outlaws to fly out of the windshield." },
+                        { name: "Right Hand Man", desc: "The RHM converts his lower limbs into a heavy thruster engine to boost the jeep past a military platoon. The acceleration is far too high; they cannot calculate a braking distance and punch straight through the metal walls of the rocket." },
+                        { name: "Ellie (Jeep Chase)", desc: "Ellie pulls out an assault rifle and unloads a volley at the pursuing soldiers. However, since no one was left holding the steering wheel of the jeep, the vehicle violently veers off to the right side of the path and flies off the edge of the boarding ramp." }
+                    ],
+                    "Toppat 4 Life / Multiverse Correction Fails": [
+                        { name: "Left Behind!: Cloud", desc: "Henry uses a magical cloud to fly safely up toward the airborne rocket. Unfortunately, a mere moment before the cloud safely reaches the access door, it entirely poofs out of existence, causing Henry to lose his footing and plummet to the ground." },
+                        { name: "G-Inverter", desc: "Henry deploys the G-Inverter to reverse global gravity parameters, causing all surrounding structures, objects, and guards to get forcefully sucked up into the sky. Henry finds himself completely unable to halt or reverse the process, sailing uselessly right past the rocket frame." },
+                        { name: "Cliffside: Rope", desc: "Henry fires a high-tension anchor rope directly onto the steep cliff face in an attempt to scale the mountain. However, because the main mechanical housing and pulley remain fixed on the cliff side itself, he has no leverage and cannot climb up." },
+                        { name: "Climb", desc: "Henry attempts to scale the rock face manually but completely drains his stamina bar halfway up. He accesses his digital inventory screens and eats a Cooked Kielbasa to instantly restore his gauge. This action forces Henry's stance back to full standing as he exits the UI, causing him to instantly lose balance and fall off the cliff." },
+                        { name: "The Watchtower: Knife", desc: "Henry mindlessly equips and unequips a combat knife repeatedly. Attempting a blind sprint toward the guard tent, a hidden base sniper spots the erratic movement and puts a bullet cleanly through his skull, triggering a literal multiplayer kill-feed notice." },
+                        { name: "Duplicatorange", desc: "Henry eats a mystical orange to produce a perfect duplicate clone of himself. They both break into a dead sprint for the encampment tent. The clone safely reaches the threshold, while the authentic, real Henry is tracked down and shot by a defensive sniper." },
+                        { name: "Secret Weapon: Hijack", desc: "Henry breaches the massive 'Big Boy' heavy battle tank and attempts to shift the operational stick forward. The vehicle's transmission system malfunctions, rocketing backward at high speed and driving straight over the cliffside ledge." },
+                        { name: "Walkthrough", desc: "Henry sets up a computer to watch a NewTube gameplay walkthrough of Completing the Mission. The content creator repeatedly goes off-topic, aggressively begging viewers to like, comment, follow socials, subscribe, and hit the notification bell while reviewing sponsors. The video commentator eventually selects 'Walkthrough' inside the video itself, triggering an infinite dimensional loop. (Exiting within 20 seconds awards the Speedrun Strats medal)." },
+                        { name: "CCC Unit: Speaker with Button", desc: "A Center for Chaos Control mobile unit agent contacts tactical operative 'Phantom', authorizing an immediate nuclear detonation over the localized theater. The screen cuts to Reginald and the RHM planning their ascent when a massive atomic flash completely vaporizes the horizon. (Features a collectible green crewmate under Phantom)." },
+                        { name: "Ultimate Freeze", desc: "Henry hits a chaotic emergency option that initiates an 'Ultimate Freeze'. The fundamental flow of global spacetime is brought to a complete standstill... rendering purely as a standard unclickable pause screen menu overlay." },
+                        { name: "Majora's Mask Button", desc: "In a direct homage to Majora's Mask, a massive moon displaying an explicitly angry face drops out of its standard orbital path. It descends rapidly toward Earth, causing an apocalyptic planetary collision that shatters the planet." }
+                    ],
+                    "Revenged Route Fails": [
+                        { name: "Showdown: Spirit Forme", desc: "Henry engages in an anime-style battle narrated entirely in Japanese, summoning his Stand-like spirit 'Reference' against the Right Hand Man. The RHM counters by deploying his own temporal spirit, 'Time in a Bottle'. Reference punches the RHM into an alternate timeline where he never met Henry (and thus never became a cyborg), but the RHM overrides the anomaly, freezes spacetime, and executes Henry." },
+                        { name: "Gun Forme", desc: "Henry transforms his mechanical left arm into a heavy plasma Gatling cannon. The RHM utilizes extreme cybernetic speed to phase past the weapon tracks, instantly maneuvering directly behind Henry's blind spot and reducing him to atomic dust with an energy core blast." },
+                        { name: "Finishing Move: Absorb", desc: "Faced with a massive energetic blast, Henry attempts to manually channel and absorb the raw energy through his open cybernetic hand. He manages to lock the energy ball down momentarily, but his internal spinal mainframe overloads under the voltage, causing a violent chassis explosion." },
+                        { name: "Baseball Bat", desc: "Henry shapes his cybernetic arm into a solid baseball bat and swings, successfully deflecting the incoming energy projectile away. While the RHM watches in shock, the blast travels at escape velocity around the entire sphere of the Earth, coming back from behind to strike Henry in his back." },
+                        { name: "Claim Revenge: Airship", desc: "Henry violently intercepts Reginald Copperbottom, flying him up to the orbital space station structure. Henry pins him down and holds him fast until the compromised, falling Toppat Airship crashes directly into them both, causing a massive structural explosion." },
+                        { name: "Drop", desc: "Henry drags Reginald to the side and drops him out of the airship hull, perfectly mirroring how Reginald betrayed him before. Unbeknownst to Henry, Reginald activates an integrated emergency parachute built right into his top hat, lands safely, and radios reinforcements to the bridge, who gun Henry down." }
+                    ]
+                }
+            },
+            meta: {
+                title: "Database Trivia & Asset Documentation",
+                subsections: {
+                    "Sound Effect Reference Registries": [
+                        { name: "Escaping the Prison Standard", desc: "Plays distinct electronic buzzer arrays and error chimes immediately after the fail screen asset renders over the interface." },
+                        { name: "Escaping the Prison Legacy", desc: "Features the old-school retro crunch audio clip used when rendering the classic blue border fail layout blocks." },
+                        { name: "Stealing the Diamond Standard", desc: "Executes a rapid acoustic hit immediately following Henry's termination animations or arrest sequences." },
+                        { name: "Stealing the Diamond Legacy", desc: "Utilizes the original Flash-era tone files when displaying the historical black-and-white specialized fail frames." }
+                    ],
+                    "Verified Safe/Pacifist Fails (No Physical Trauma to Henry/Allies)": [
+                        { name: "Non-Injurious Database Log", desc: "Cheese, Branch, Rifle, Computer, Elevator, Disguise, Button, Ninja Star, Hide, Surrender, Undercover Agent, Controller+Wings, Bridge, Melt Ray, Style On 'Em, Climb Down and Run, Walkthrough, Tall Guy, Inner Strength, Big Sword, Box, Button, Plunger Boots, Hack (CtM; VH), Parachute (ItA, RBH), Hot Knife, By Air, Chance Time, Distract, Wrench, Retroglove, Force Lift, Wrecking Ball (Remastered), Command Melody, Toppat Box, Fire (CtM; LNE), Eject (CtM; JB), Gravity Manipulator, TV Broadcast, and Charles' Plan." }
+                    ],
+                    "Explicitly Blank Frame Renderings (No Environment Background Art)": [
+                        { name: "Zero-Asset Render Log", desc: "Divide by Zero, Dark Energy Bomb/Blaster, Truck (FtC; CA), Earthbend, Timeout (CtM; CeO), Painting Portal, and every single selection screen option except for Item during the Conductor Battle." }
+                    ],
+                    "Historical UI Interface / Gallery Manifests": [
+                        { name: "File UI-01: EtP Legacy Frame", desc: "Displays the original thin blue outline fail card format featuring standard gray textual descriptions from the early Flash distribution eras." },
+                        { name: "File UI-02: StD Legacy Frame", desc: "Renders the historical dark museum variant fail panel featuring distinct bold lettering conventions." },
+                        { name: "File UI-03: ItA Legacy Frame", desc: "The original airship red structural overview frame utilized prior to the modern collection remasters." },
+                        { name: "File UI-04: FtC Legacy Frame", desc: "Features the classic frozen tundra frosted frame variant with heavy red text block margins." },
+                        { name: "File UI-05: Blank Backing Manifests", desc: "Archived records detailing the specific blank graphic states for legacy Stealing the Diamond, Infiltrating the Airship, Fleeing the Complex, and Completing the Mission asset paths." }
+                    ]
+                }
+            }
+        };
+
+        // Render dynamic content based on selected route/episode
+        function switchEpisode(epKey) {
+            document.querySelectorAll('.episode-btn').forEach(btn => btn.classList.remove('active'));
+            if(event && event.target) {
+                event.target.classList.add('active');
+            }
+
+            const contentDiv = document.getElementById('main-content');
+            const data = failData[epKey];
+
+            let html = `<h2 class="section-title">${data.title}</h2>`;
+
+            for (const [subName, fails] of Object.entries(data.subsections)) {
+                html += `
+                    <div class="subsection">
+                        <div class="subsection-title">${subName}</div>
+                `;
+
+                if (epKey === 'meta') {
+                    html += `<ul class="meta-list">`;
+                    fails.forEach(fail => {
+                        html += `
+                            <li>
+                                <strong>${fail.name}</strong><br>
+                                <span style="color: #ccc;">${fail.desc}</span>
+                            </li>
+                        `;
+                    });
+                    html += `</ul>`;
+                } else {
+                    html += `<div class="fail-container">`;
+                    fails.forEach(fail => {
+                        const safeDesc = fail.desc.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        html += `
+                            <div class="fail-card" onclick="openFailScreen('${fail.name}', '${safeDesc}')">
+                                <div class="fail-name">${fail.name}</div>
+                                <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">Click to simulate fail screen...</p>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+            }
+
+            contentDiv.innerHTML = html;
+            contentDiv.scrollTop = 0;
+        }
+
+        function openFailScreen(name, desc) {
+            document.getElementById('pop-choice').innerText = name;
+            document.getElementById('pop-desc').innerText = desc;
+            
+            const overlay = document.getElementById('fail-overlay');
+            overlay.classList.add('show');
+        }
+
+        function closeFailScreen() {
+            const overlay = document.getElementById('fail-overlay');
+            overlay.classList.remove('show');
+        }
+
+        window.onload = () => {
+            switchEpisode('btb');
+        };
+    </script>
+</body>
+</html>
